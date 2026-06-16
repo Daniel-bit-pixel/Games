@@ -1,0 +1,756 @@
+bash
+
+cat > /mnt/user-data/outputs/kidlearn_game.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KidLearn – Alphabet, Numbers & Animals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 20px;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 720px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    position: relative;
+    user-select: none;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: rgba(255,255,255,0.15);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .stars {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 14px;
+  }
+
+  .score-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: #FFD700;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  }
+
+  .mute-btn {
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    width: 42px; height: 42px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .mute-btn:hover { background: rgba(255,255,255,0.35); transform: scale(1.1); }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    gap: 10px;
+    background: rgba(0,0,0,0.15);
+    padding: 12px 24px;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+  }
+  .nav-btn.active {
+    background: #fff;
+    color: #764ba2;
+    border-color: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+  }
+  .nav-btn:hover:not(.active) {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 20px 24px 28px; min-height: 500px; }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 16px;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  /* ── ALPHABET ── */
+  .alpha-display {
+    background: rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+
+  .big-letter {
+    font-family: 'Fredoka One', cursive;
+    font-size: 130px;
+    line-height: 1;
+    background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 4px;
+    transition: all 0.25s;
+  }
+
+  .letter-word {
+    font-size: 22px;
+    font-weight: 800;
+    color: #444;
+    margin-bottom: 6px;
+  }
+  .letter-word em {
+    font-style: normal;
+    color: #764ba2;
+    font-size: 28px;
+    text-decoration: underline;
+    text-decoration-color: #f093fb;
+    text-underline-offset: 3px;
+  }
+
+  .letter-emoji {
+    font-size: 54px;
+    display: block;
+    margin-top: 6px;
+    animation: bounce 2s infinite;
+  }
+
+  .alpha-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .alpha-btn {
+    background: rgba(255,255,255,0.9);
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 10px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 9px 4px;
+    color: #764ba2;
+    transition: all 0.15s;
+  }
+  .alpha-btn:hover { background: #fff; transform: scale(1.12); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .alpha-btn.selected {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border-color: #fff;
+    transform: scale(1.12);
+    box-shadow: 0 4px 14px rgba(118,75,162,0.5);
+  }
+
+  /* ── NUMBERS ── */
+  .num-quiz {
+    background: rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+
+  .num-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: 96px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .num-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 12px 0 20px;
+    min-height: 84px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    animation: popIn 0.2s ease both;
+    box-shadow: 0 2px 8px rgba(118,75,162,0.4);
+  }
+
+  .num-question {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px;
+    color: #444;
+    margin-bottom: 16px;
+  }
+
+  .num-choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .choice-btn {
+    padding: 18px;
+    border-radius: 16px;
+    border: 3px solid transparent;
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.6);
+    color: #444;
+  }
+  .choice-btn:hover:not(:disabled) {
+    transform: scale(1.06);
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .choice-btn.correct { background: #22c55e; color: #fff; border-color: #16a34a; transform: scale(1.09); }
+  .choice-btn.wrong   { background: #ef4444; color: #fff; border-color: #dc2626; animation: shake 0.3s; }
+
+  .num-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 0;
+    margin-top: 12px;
+    justify-content: center;
+  }
+
+  .num-pill {
+    background: rgba(255,255,255,0.8);
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 16px;
+    padding: 8px 13px;
+    cursor: pointer;
+    color: #764ba2;
+    transition: all 0.15s;
+    min-width: 46px;
+    text-align: center;
+  }
+  .num-pill:hover { background: #fff; transform: scale(1.1); }
+  .num-pill.active {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: #fff;
+    border-color: #fff;
+    box-shadow: 0 4px 12px rgba(240,147,251,0.45);
+  }
+
+  /* ── ANIMALS ── */
+  .animal-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .animal-emoji-big {
+    font-size: 100px;
+    display: block;
+    margin-bottom: 12px;
+    animation: wiggle 3s infinite;
+    line-height: 1.1;
+  }
+
+  .animal-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 38px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+
+  .animal-sound {
+    font-size: 16px;
+    color: #888;
+    font-weight: 700;
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+
+  .animal-fact {
+    font-size: 14px;
+    color: #555;
+    font-weight: 700;
+    background: rgba(118,75,162,0.08);
+    padding: 10px 18px;
+    border-radius: 14px;
+    max-width: 320px;
+    line-height: 1.5;
+  }
+
+  .animal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .animal-tile {
+    background: rgba(255,255,255,0.85);
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 14px;
+    padding: 10px 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .animal-tile:hover {
+    background: #fff;
+    transform: scale(1.07) translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  .animal-tile.selected {
+    background: #fff;
+    border-color: #f093fb;
+    box-shadow: 0 0 0 3px rgba(240,147,251,0.3), 0 6px 16px rgba(0,0,0,0.15);
+    transform: scale(1.07) translateY(-2px);
+  }
+  .animal-tile .tile-emoji { font-size: 28px; display: block; line-height: 1; }
+  .animal-tile .tile-name  { font-size: 9px; font-weight: 800; color: #764ba2; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* ── FEEDBACK OVERLAY ── */
+  .feedback {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px 44px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    z-index: 200;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  .feedback.show { transform: translate(-50%, -50%) scale(1); }
+  .feedback-emoji { font-size: 64px; display: block; margin-bottom: 8px; }
+  .feedback-text  { font-family: 'Fredoka One', cursive; font-size: 24px; color: #764ba2; }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 150;
+    animation: fallDown 0.9s ease forwards;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes bounce   { 0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)} }
+  @keyframes wiggle   { 0%,90%,100%{transform:rotate(0)scale(1)}93%{transform:rotate(-8deg)scale(1.05)}97%{transform:rotate(8deg)scale(1.05)} }
+  @keyframes popIn    { 0%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)} }
+  @keyframes shake    { 0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)} }
+  @keyframes fallDown { 0%{opacity:1;transform:translateY(0)rotate(0)}100%{opacity:0;transform:translateY(130px)rotate(380deg)} }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <div class="logo">🎓 KidLearn</div>
+    <div class="header-right">
+      <div class="stars">⭐ <span class="score-val" id="scoreVal">0</span></div>
+      <button class="mute-btn" id="muteBtn" onclick="toggleMute()" title="Toggle sound">🔊</button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" id="tab-alpha"   onclick="switchTab('alpha')">🔤 Alphabet</button>
+    <button class="nav-btn"        id="tab-nums"    onclick="switchTab('nums')">🔢 Numbers</button>
+    <button class="nav-btn"        id="tab-animals" onclick="switchTab('animals')">🐾 Animals</button>
+  </div>
+
+  <div class="content" id="content"></div>
+
+  <div class="feedback" id="feedback">
+    <span class="feedback-emoji" id="feedbackEmoji">🎉</span>
+    <div class="feedback-text"   id="feedbackText">Great job!</div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════
+   AUDIO ENGINE
+════════════════════════════════ */
+let audioCtx = null;
+let muted = false;
+
+function ctx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+
+function tone(freq, type, dur, vol, delay) {
+  if (muted) return;
+  try {
+    const c = ctx(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, c.currentTime + (delay||0));
+    g.gain.setValueAtTime(vol||0.3, c.currentTime + (delay||0));
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (delay||0) + dur);
+    o.start(c.currentTime + (delay||0));
+    o.stop(c.currentTime + (delay||0) + dur);
+  } catch(e) {}
+}
+
+function noise(dur, vol, delay, bandFreq) {
+  if (muted) return;
+  try {
+    const c = ctx(), n = c.sampleRate * dur, buf = c.createBuffer(1, n, c.sampleRate);
+    const d = buf.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+    const src = c.createBufferSource(), flt = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; flt.type = 'bandpass'; flt.frequency.value = bandFreq||600; flt.Q.value = 0.5;
+    src.connect(flt); flt.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(vol||0.12, c.currentTime+(delay||0));
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+(delay||0)+dur);
+    src.start(c.currentTime+(delay||0)); src.stop(c.currentTime+(delay||0)+dur);
+  } catch(e) {}
+}
+
+/* ── Sound effects ── */
+const NOTE_FREQS = [261,277,294,311,330,349,370,392,415,440,466,494,523,554,587,622,659,698,740,784,831,880,932,988,1047,1109];
+
+function sndLetter(i)   { tone(NOTE_FREQS[i%26],'triangle',0.15,0.35); tone(NOTE_FREQS[i%26]*1.5,'sine',0.08,0.2,0.09); }
+function sndClick()     { tone(600,'triangle',0.05,0.25); }
+function sndTabSwitch() { tone(440,'triangle',0.08,0.2); tone(550,'triangle',0.07,0.18,0.07); }
+function sndStar()      { tone(880,'sine',0.06,0.2); tone(1108,'sine',0.06,0.2,0.07); tone(1319,'sine',0.07,0.15,0.14); }
+function sndCorrect()   { [523,659,784,1047].forEach((f,i)=>tone(f,'triangle',0.13,0.28,i*0.1)); }
+function sndWrong()     { [220,185,160].forEach((f,i)=>tone(f,'sawtooth',0.09,0.25,i*0.11)); }
+
+function sndRoar()      { tone(80,'sawtooth',0.25,0.3); tone(65,'sawtooth',0.2,0.25,0.16); noise(0.3,0.08,0,300); }
+function sndTrumpet()   { [350,450,550].forEach((f,i)=>tone(f,'sawtooth',0.12,0.28,i*0.11)); }
+function sndSquawk()    { [800,900,1000].forEach((f,i)=>tone(f,'sawtooth',0.06,0.2,i*0.07)); }
+function sndHum()       { tone(150,'sine',0.3,0.25); tone(155,'sine',0.3,0.2); }
+function sndOoh()       { [400,500,400].forEach((f,i)=>tone(f,'sine',0.1,0.22,i*0.11)); }
+function sndWoof()      { tone(200,'sawtooth',0.1,0.3); noise(0.1,0.1,0.09,400); tone(150,'sawtooth',0.07,0.22,0.22); }
+function sndMeow()      { tone(600,'sine',0.05,0.2); tone(820,'sine',0.1,0.2,0.06); tone(600,'sine',0.08,0.15,0.19); }
+function sndSqueak()    { [1000,1200,900].forEach((f,i)=>tone(f,'triangle',0.06,0.2,i*0.07)); }
+function sndQuack()     { tone(350,'square',0.07,0.2); tone(280,'square',0.08,0.2,0.11); }
+function sndMoo()       { tone(100,'sawtooth',0.15,0.3); tone(120,'sawtooth',0.1,0.25,0.22); }
+function sndRibbit()    { [250,310,250].forEach((f,i)=>tone(f,'square',0.08,0.2,i*0.11)); }
+function sndBuzz()      { tone(220,'sawtooth',0.05,0.15); tone(230,'sawtooth',0.05,0.15); tone(225,'square',0.04,0.12,0.06); }
+function sndFlutter()   { for(let i=0;i<4;i++) tone(800+Math.random()*400,'sine',0.04,0.1,i*0.06); }
+function sndBlub()      { [300,380,460].forEach((f,i)=>tone(f,'sine',0.07,0.15,i*0.13)); }
+function sndHoot()      { tone(200,'sine',0.15,0.25); tone(160,'sine',0.12,0.2,0.22); }
+
+/* ════════════════════════════════
+   DATA
+════════════════════════════════ */
+const LETTERS = [
+  {l:'A',word:'Apple',    emoji:'🍎'}, {l:'B',word:'Ball',     emoji:'⚽'},
+  {l:'C',word:'Cat',      emoji:'🐱'}, {l:'D',word:'Dog',      emoji:'🐶'},
+  {l:'E',word:'Elephant', emoji:'🐘'}, {l:'F',word:'Fish',     emoji:'🐟'},
+  {l:'G',word:'Grapes',   emoji:'🍇'}, {l:'H',word:'Hat',      emoji:'🎩'},
+  {l:'I',word:'Ice cream',emoji:'🍦'}, {l:'J',word:'Jellyfish',emoji:'🪼'},
+  {l:'K',word:'Kite',     emoji:'🪁'}, {l:'L',word:'Lion',     emoji:'🦁'},
+  {l:'M',word:'Moon',     emoji:'🌙'}, {l:'N',word:'Nest',     emoji:'🪺'},
+  {l:'O',word:'Orange',   emoji:'🍊'}, {l:'P',word:'Penguin',  emoji:'🐧'},
+  {l:'Q',word:'Queen',    emoji:'👸'}, {l:'R',word:'Rainbow',  emoji:'🌈'},
+  {l:'S',word:'Sun',      emoji:'☀️'}, {l:'T',word:'Tiger',    emoji:'🐯'},
+  {l:'U',word:'Umbrella', emoji:'☂️'}, {l:'V',word:'Violin',   emoji:'🎻'},
+  {l:'W',word:'Whale',    emoji:'🐳'}, {l:'X',word:'Xylophone',emoji:'🎵'},
+  {l:'Y',word:'Yak',      emoji:'🦬'}, {l:'Z',word:'Zebra',    emoji:'🦓'},
+];
+
+const ANIMALS = [
+  {name:'Lion',     emoji:'🦁',sound:'Roar!',     sfx:sndRoar,    fact:'Lions are the only cats that live in groups called prides!'},
+  {name:'Elephant', emoji:'🐘',sound:'Trumpet!',  sfx:sndTrumpet, fact:'Elephants can remember things for many, many years!'},
+  {name:'Penguin',  emoji:'🐧',sound:'Squawk!',   sfx:sndSquawk,  fact:'Penguins cannot fly but they are amazing swimmers!'},
+  {name:'Giraffe',  emoji:'🦒',sound:'Hum!',      sfx:sndHum,     fact:'Giraffes have the longest necks of any animal on Earth!'},
+  {name:'Monkey',   emoji:'🐒',sound:'Ooh ooh!',  sfx:sndOoh,     fact:'Monkeys love bananas and live in trees in the jungle!'},
+  {name:'Dog',      emoji:'🐶',sound:'Woof!',     sfx:sndWoof,    fact:'Dogs are known as humans\' best friends!'},
+  {name:'Cat',      emoji:'🐱',sound:'Meow!',     sfx:sndMeow,    fact:'Cats can sleep up to 16 hours a day!'},
+  {name:'Rabbit',   emoji:'🐰',sound:'Squeak!',   sfx:sndSqueak,  fact:'Rabbits have very strong back legs for jumping high!'},
+  {name:'Duck',     emoji:'🦆',sound:'Quack!',    sfx:sndQuack,   fact:'Baby ducks follow their mum everywhere they go!'},
+  {name:'Cow',      emoji:'🐄',sound:'Moo!',      sfx:sndMoo,     fact:'Cows give us the milk we drink every day!'},
+  {name:'Frog',     emoji:'🐸',sound:'Ribbit!',   sfx:sndRibbit,  fact:'Frogs start their life as tiny eggs in the water!'},
+  {name:'Bee',      emoji:'🐝',sound:'Buzz!',     sfx:sndBuzz,    fact:'Bees make delicious honey and help flowers grow!'},
+  {name:'Butterfly',emoji:'🦋',sound:'Flutter!',  sfx:sndFlutter, fact:'Butterflies start as caterpillars before they grow wings!'},
+  {name:'Fish',     emoji:'🐟',sound:'Blub!',     sfx:sndBlub,    fact:'Fish breathe underwater using special parts called gills!'},
+  {name:'Owl',      emoji:'🦉',sound:'Hoot!',     sfx:sndHoot,    fact:'Owls can turn their heads almost all the way around!'},
+];
+
+/* ════════════════════════════════
+   STATE
+════════════════════════════════ */
+let score = 0, currentTab = 'alpha', selectedLetter = 0, selectedAnimal = 0;
+let numState = {current:1, choices:[], answered:false};
+
+/* ════════════════════════════════
+   HELPERS
+════════════════════════════════ */
+function addScore(n) {
+  score += n;
+  document.getElementById('scoreVal').textContent = score;
+  sndStar();
+}
+
+function showFeedback(emoji, text) {
+  const fb = document.getElementById('feedback');
+  document.getElementById('feedbackEmoji').textContent = emoji;
+  document.getElementById('feedbackText').textContent  = text;
+  fb.classList.add('show');
+  setTimeout(() => fb.classList.remove('show'), 1600);
+}
+
+function spawnConfetti() {
+  const colors = ['#667eea','#f093fb','#f5576c','#ffd700','#22c55e','#38bdf8','#fb923c'];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `left:${Math.random()*100}%;top:${20+Math.random()*50}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-delay:${Math.random()*0.4}s;`;
+    document.getElementById('app').appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+}
+
+function genChoices(correct) {
+  const s = new Set([correct]);
+  while (s.size < 4) s.add(Math.floor(Math.random()*10)+1);
+  const a = [...s];
+  for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+/* ════════════════════════════════
+   RENDER – ALPHABET
+════════════════════════════════ */
+function renderAlpha() {
+  const {l, word, emoji} = LETTERS[selectedLetter];
+  const grid = LETTERS.map((lt,i)=>
+    `<button class="alpha-btn${i===selectedLetter?' selected':''}" data-alpha="${i}">${lt.l}</button>`
+  ).join('');
+  return `
+    <div class="section-title">Tap a letter to learn it!</div>
+    <div class="alpha-display">
+      <span class="big-letter">${l}</span>
+      <div class="letter-word"><em>${word[0]}</em>${word.slice(1)}</div>
+      <span class="letter-emoji">${emoji}</span>
+    </div>
+    <div class="alpha-grid">${grid}</div>`;
+}
+
+/* ════════════════════════════════
+   RENDER – NUMBERS
+════════════════════════════════ */
+function renderNums() {
+  const n = numState.current;
+  const icons = ['⭐','🌟','💫','✨','🎈','🎁','🍭','🌸','🎀','🎯'];
+  const dots = Array(n).fill(0).map((_,i)=>
+    `<div class="dot" style="animation-delay:${i*0.05}s">${icons[i%icons.length]}</div>`
+  ).join('');
+  const choices = numState.choices.map(c=>
+    `<button class="choice-btn" data-choice="${c}"${numState.answered?' disabled':''}>${c}</button>`
+  ).join('');
+  const pills = Array.from({length:10},(_,i)=>
+    `<button class="num-pill${i+1===n?' active':''}" data-numpick="${i+1}">${i+1}</button>`
+  ).join('');
+  return `
+    <div class="section-title">Count and choose the right number!</div>
+    <div class="num-quiz">
+      <span class="num-display">${n}</span>
+      <div class="num-dots">${dots}</div>
+      <div class="num-question">How many ${icons[n-1]} are there?</div>
+      <div class="num-choices">${choices}</div>
+    </div>
+    <div class="num-bar">${pills}</div>`;
+}
+
+/* ════════════════════════════════
+   RENDER – ANIMALS
+════════════════════════════════ */
+function renderAnimals() {
+  const a = ANIMALS[selectedAnimal];
+  const grid = ANIMALS.map((an,i)=>
+    `<button class="animal-tile${i===selectedAnimal?' selected':''}" data-animal="${i}">
+       <span class="tile-emoji">${an.emoji}</span>
+       <span class="tile-name">${an.name}</span>
+     </button>`
+  ).join('');
+  return `
+    <div class="section-title">Explore the animal world!</div>
+    <div class="animal-card">
+      <span class="animal-emoji-big">${a.emoji}</span>
+      <div class="animal-name">${a.name}</div>
+      <div class="animal-sound">says "${a.sound}"</div>
+      <div class="animal-fact">🌟 ${a.fact}</div>
+    </div>
+    <div class="animal-grid">${grid}</div>`;
+}
+
+/* ════════════════════════════════
+   BIND EVENTS
+════════════════════════════════ */
+function bindEvents() {
+  document.querySelectorAll('[data-alpha]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedLetter = parseInt(btn.dataset.alpha);
+      sndLetter(selectedLetter);
+      render();
+      addScore(1);
+      const {l,word} = LETTERS[selectedLetter];
+      showFeedback('🔤', `${l} is for ${word}!`);
+    });
+  });
+
+  document.querySelectorAll('[data-choice]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (numState.answered) return;
+      numState.answered = true;
+      const chosen  = parseInt(btn.dataset.choice);
+      const correct = numState.current;
+      if (chosen === correct) {
+        btn.classList.add('correct');
+        sndCorrect();
+        addScore(2);
+        spawnConfetti();
+        showFeedback('🎉', `Amazing! ${correct} is correct!`);
+        setTimeout(() => { numState = {current:(correct%10)+1, choices:genChoices((correct%10)+1), answered:false}; render(); }, 1700);
+      } else {
+        btn.classList.add('wrong');
+        sndWrong();
+        document.querySelectorAll('[data-choice]').forEach(b => {
+          if (parseInt(b.dataset.choice) === correct) b.classList.add('correct');
+        });
+        showFeedback('💪', `Try again! The answer was ${correct}!`);
+        setTimeout(() => { numState.answered = false; render(); }, 1900);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-numpick]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sndClick();
+      const n = parseInt(btn.dataset.numpick);
+      numState = {current:n, choices:genChoices(n), answered:false};
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-animal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedAnimal = parseInt(btn.dataset.animal);
+      ANIMALS[selectedAnimal].sfx();
+      render();
+      addScore(1);
+      const {emoji, name, sound} = ANIMALS[selectedAnimal];
+      showFeedback(emoji, `${name} goes ${sound}`);
+    });
+  });
+}
+
+/* ════════════════════════════════
+   MAIN LOOP
+════════════════════════════════ */
+function render() {
+  let html = '';
+  if (currentTab === 'alpha')   html = renderAlpha();
+  else if (currentTab === 'nums') html = renderNums();
+  else                            html = renderAnimals();
+  document.getElementById('content').innerHTML = html;
+  bindEvents();
+}
+
+function switchTab(tab) {
+  sndTabSwitch();
+  currentTab = tab;
+  ['alpha','nums','animals'].forEach(t =>
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab)
+  );
+  render();
+}
+
+/* ── Boot ── */
+numState = {current:1, choices:genChoices(1), answered:false};
+render();
+</script>
+</body>
+</html>
+
